@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Wishlist</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f4f0;
+    color: #252525;
+    padding: 35px 20px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #777;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #eaeaea;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 9px;
+    background: #252525;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.budget-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+.progress-bg {
+    width: 100%;
+    height: 13px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #8eaf94;
+    transition: width 0.3s;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    flex: 1;
+    min-width: 120px;
+}
+
+.stat p {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.stat h3 {
+    font-size: 23px;
+}
+
+.gift {
+    padding: 17px 0;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: center;
+}
+
+.gift:last-child {
+    border-bottom: none;
+}
+
+.gift a {
+    color: #557b61;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.gift-info p {
+    color: #777;
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+.delete {
+    background: #f2e8e8;
+    color: #a34e4e;
+    padding: 9px 12px;
+}
+
+#message {
+    color: #888;
+    text-align: center;
+    padding: 20px;
+}
+
+@media(max-width: 550px) {
+    header h1 {
+        font-size: 29px;
+    }
+
+    .stats {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Class Wishlist</h1>
+    <p>Your wishes. Your budget. Your choice.</p>
+</header>
+
+<!-- USER INFORMATION -->
+<div class="card">
+    <h2>Your profile</h2>
+
+    <input
+        type="text"
+        id="username"
+        placeholder="Your name"
+    >
+
+    <input
+        type="number"
+        id="budget"
+        placeholder="Set your budget (₸)"
+        min="1"
+    >
+
+    <button onclick="saveProfile()">
+        Save profile
+    </button>
+</div>
+
+<!-- BUDGET STATISTICS -->
+<div class="card">
+
+    <h2>Budget overview</h2>
+
+    <div class="budget-info">
+        <span>Total spent</span>
+        <strong id="total">0 ₸</strong>
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <p>Your budget</p>
+            <h3 id="budgetDisplay">0 ₸</h3>
+        </div>
+
+        <div class="stat">
+            <p>Percentage used</p>
+            <h3 id="percentage">0%</h3>
+        </div>
+
+        <div class="stat">
+            <p>Remaining</p>
+            <h3 id="remaining">0 ₸</h3>
+        </div>
+
+    </div>
+</div>
+
+<!-- ADD GIFTS -->
+<div class="card">
+
+    <h2>Add a wish</h2>
+
+    <input
+        type="text"
+        id="giftName"
+        placeholder="Gift name"
+    >
+
+    <input
+        type="number"
+        id="giftPrice"
+        placeholder="Price (₸)"
+        min="1"
+    >
+
+    <input
+        type="url"
+        id="giftLink"
+        placeholder="Product link (https://...)"
+    >
+
+    <button onclick="addGift()">
+        + Add to wishlist
+    </button>
+
+</div>
+
+<!-- WISHLIST -->
+<div class="card">
+
+    <h2>My wishlist</h2>
+
+    <div id="wishlist">
+        <p id="message">Your wishlist is empty.</p>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// DATA
+let gifts = JSON.parse(
+    localStorage.getItem("gifts")
+) || [];
+
+let profile = JSON.parse(
+    localStorage.getItem("profile")
+) || {
+    name: "",
+    budget: 0
+};
+
+
+// SAVE PROFILE
+function saveProfile() {
+
+    const name = document.getElementById("username").value.trim();
+    const budget = Number(document.getElementById("budget").value);
+
+    if (!name || !Number.isFinite(budget) || budget <= 0) {
+        alert("Enter your name and a valid budget.");
+        return;
+    }
+
+    profile = {
+        name: name,
+        budget: budget
+    };
+
+    localStorage.setItem("profile", JSON.stringify(profile));
+
+    update();
+}
+
+
+// ADD GIFT
+function addGift() {
+
+    const name = document.getElementById("giftName").value.trim();
+    const price = Number(document.getElementById("giftPrice").value);
+    const link = document.getElementById("giftLink").value.trim();
+
+    if (!name || !Number.isFinite(price) || price <= 0 || !link) {
+        alert("Fill in all fields correctly.");
+        return;
+    }
+
+    let validLink;
+
+    try {
+        validLink = new URL(link);
+    } catch {
+        alert("Enter a valid product link.");
+        return;
+    }
+
+    if (validLink.protocol !== "https:" &&
+        validLink.protocol !== "http:") {
+        alert("Only HTTP and HTTPS links are allowed.");
+        return;
+    }
+
+    gifts.push({
+        id: Date.now() + Math.random(),
+        name: name,
+        price: price,
+        link: validLink.href
+    });
+
+    localStorage.setItem("gifts", JSON.stringify(gifts));
+
+    document.getElementById("giftName").value = "";
+    document.getElementById("giftPrice").value = "";
+    document.getElementById("giftLink").value = "";
+
+    update();
+}
+
+
+// DELETE GIFT
+function deleteGift(id) {
+
+    gifts = gifts.filter(gift => gift.id !== id);
+
+    localStorage.setItem("gifts", JSON.stringify(gifts));
+
+    update();
+}
+
+
+// UPDATE STATISTICS
+function update() {
+
+    const total = gifts.reduce(
+        (sum, gift) => sum + gift.price,
+        0
+    );
+
+    const budget = Number(profile.budget) || 0;
+
+    const percentage = budget > 0
+        ? (total / budget) * 100
+        : 0;
+
+    const remaining = budget - total;
+
+    document.getElementById("total").textContent =
+        total.toLocaleString("ru-RU") + " ₸";
+
+    document.getElementById("budgetDisplay").textContent =
+        budget.toLocaleString("ru-RU") + " ₸";
+
+    document.getElementById("percentage").textContent =
+        percentage.toFixed(1) + "%";
+
+    document.getElementById("remaining").textContent =
+        remaining.toLocaleString("ru-RU") + " ₸";
+
+    document.getElementById("progress").style.width =
+        Math.min(percentage, 100) + "%";
+
+    document.getElementById("progress").style.background =
+        percentage > 100 ? "#d47b7b" : "#8eaf94";
+
+    renderWishlist();
+}
+
+
+// DISPLAY GIFTS
+function renderWishlist() {
+
+    const container = document.getElementById("wishlist");
+
+    container.innerHTML = "";
+
+    if (gifts.length === 0) {
+        container.innerHTML =
+            '<p id="message">Your wishlist is empty.</p>';
+        return;
+    }
+
+    gifts.forEach(gift => {
+
+        const item = document.createElement("div");
+        item.className = "gift";
+
+        const info = document.createElement("div");
+        info.className = "gift-info";
+
+        const link = document.createElement("a");
+        link.textContent = gift.name;
+        link.href = gift.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const price = document.createElement("p");
+        price.textContent =
+            gift.price.toLocaleString("ru-RU") + " ₸";
+
+        info.appendChild(link);
+        info.appendChild(price);
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteGift(gift.id);
+
+        item.appendChild(info);
+        item.appendChild(remove);
+
+        container.appendChild(item);
+    });
+}
+
+
+// INITIALIZATION
+document.getElementById("username").value = profile.name;
+document.getElementById("budget").value = profile.budget || "";
+
+update();
+
+</script>
+
+</body>
+</html>
