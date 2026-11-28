@@ -1,0 +1,1216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WISHLIST</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg: #f7f6f2;
+    --white: #ffffff;
+    --black: #252525;
+    --gray: #888780;
+    --line: #e9e7e1;
+    --green: #91aa91;
+    --red: #c77e7e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--black);
+    min-height: 100vh;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 30px 22px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 55px;
+}
+
+.logo {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.logo span {
+    color: var(--green);
+}
+
+.header-user {
+    color: var(--gray);
+    font-size: 14px;
+}
+
+h1 {
+    font-size: 38px;
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+}
+
+h2 {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+.subtitle {
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--green);
+}
+
+.primary {
+    background: var(--black);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 9px;
+    width: 100%;
+    font-weight: 600;
+}
+
+.secondary {
+    background: #eeeee9;
+    color: var(--black);
+    padding: 13px 18px;
+    border-radius: 9px;
+}
+
+.danger {
+    background: #f8eeee;
+    color: #a44f4f;
+    padding: 9px 12px;
+    border-radius: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.community-code {
+    background: #f5f5f1;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+}
+
+.member:last-child {
+    border-bottom: none;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e9eee7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 12px;
+}
+
+.member-left {
+    display: flex;
+    align-items: center;
+}
+
+.muted {
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.budget-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+.progress-bg {
+    height: 11px;
+    background: #efeee9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background: var(--green);
+    transition: width .3s;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.stat p {
+    color: var(--gray);
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.stat strong {
+    font-size: 21px;
+}
+
+.gift {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.gift:last-child {
+    border-bottom: none;
+}
+
+.gift a {
+    color: #64836a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.gift a:hover {
+    text-decoration: underline;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.back {
+    background: none;
+    color: var(--gray);
+    margin-bottom: 20px;
+    padding: 5px 0;
+}
+
+.notice {
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.error {
+    color: #b45e5e;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.success {
+    color: #64836a;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+@media(max-width: 650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 31px;
+    }
+
+    .container {
+        padding: 22px 15px;
+    }
+
+    .card {
+        padding: 19px;
+    }
+
+    header {
+        margin-bottom: 35px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">WISH<span>LIST.</span></div>
+    <div class="header-user" id="headerUser">Welcome</div>
+</header>
+
+<!-- LOADING -->
+<section id="loading">
+    <h1>WISHLIST.</h1>
+    <p class="subtitle">Loading your community...</p>
+</section>
+
+<!-- START SCREEN -->
+<section id="startScreen" class="hidden">
+
+    <h1>Your wishes,<br>all in one place.</h1>
+    <p class="subtitle">
+        Create your own community or join one with an invitation.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <h2>Create community</h2>
+
+            <input id="createNickname"
+                placeholder="Your nickname">
+
+            <input id="communityName"
+                placeholder="Community name">
+
+            <button class="primary" onclick="createCommunity()">
+                Create community
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Join community</h2>
+
+            <input id="joinNickname"
+                placeholder="Your nickname">
+
+            <input id="inviteCode"
+                placeholder="Invitation code">
+
+            <button class="primary" onclick="joinCommunity()">
+                Join community
+            </button>
+
+            <p class="notice">
+                You can also join through an invitation link.
+            </p>
+        </div>
+
+    </div>
+
+    <p id="startMessage"></p>
+
+</section>
+
+<!-- COMMUNITY SCREEN -->
+<section id="communityScreen" class="hidden">
+
+    <div class="actions">
+        <button class="secondary" onclick="leaveCommunity()">
+            Switch community
+        </button>
+    </div>
+
+    <br>
+
+    <h1 id="communityTitle">Community</h1>
+
+    <p class="subtitle" id="communitySubtitle">
+        Your community wishlist space.
+    </p>
+
+    <div class="card">
+        <h2>Invitation</h2>
+        <p class="muted">
+            Share this code or link with your classmates.
+        </p>
+
+        <div class="community-code">
+            <span id="displayCode"></span>
+            <button class="secondary" onclick="copyCode()">
+                Copy
+            </button>
+        </div>
+
+        <button class="secondary"
+            style="width:100%;margin-top:12px"
+            onclick="copyInviteLink()">
+            Copy invitation link
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>Community members</h2>
+        <div id="membersList"></div>
+    </div>
+
+    <div class="card">
+        <h2>My wishlist</h2>
+        <p class="muted">
+            Add your wishes and set your personal budget.
+        </p>
+
+        <input type="number"
+            id="myBudget"
+            placeholder="Your budget (₸)"
+            min="1">
+
+        <button class="secondary"
+            onclick="saveBudget()">
+            Save budget
+        </button>
+
+        <br><br>
+
+        <div class="budget-row">
+            <span>Total wishlist</span>
+            <strong id="myTotal">0 ₸</strong>
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" id="myProgress"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <p>Budget</p>
+                <strong id="myBudgetDisplay">0 ₸</strong>
+            </div>
+
+            <div class="stat">
+                <p>Used</p>
+                <strong id="myPercentage">0%</strong>
+            </div>
+
+            <div class="stat">
+                <p>Remaining</p>
+                <strong id="myRemaining">0 ₸</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Add a wish</h2>
+
+        <input id="giftName"
+            placeholder="Gift name">
+
+        <input id="giftPrice"
+            type="number"
+            min="1"
+            placeholder="Price (₸)">
+
+        <input id="giftLink"
+            type="url"
+            placeholder="Product link (https://...)">
+
+        <button class="primary" onclick="addGift()">
+            + Add to wishlist
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>My wishes</h2>
+        <div id="myGifts"></div>
+    </div>
+
+</section>
+
+<!-- OTHER USER PROFILE -->
+<section id="profileScreen" class="hidden">
+
+    <button class="back" onclick="showCommunity()">
+        ← Back to community
+    </button>
+
+    <h1 id="profileTitle">Wishlist</h1>
+    <p class="subtitle" id="profileSubtitle"></p>
+
+    <div class="card">
+
+        <div class="budget-row">
+            <span>Total wishlist</span>
+            <strong id="profileTotal">0 ₸</strong>
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" id="profileProgress"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <p>Budget</p>
+                <strong id="profileBudget">0 ₸</strong>
+            </div>
+
+            <div class="stat">
+                <p>Used</p>
+                <strong id="profilePercentage">0%</strong>
+            </div>
+
+            <div class="stat">
+                <p>Remaining</p>
+                <strong id="profileRemaining">0 ₸</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Wishlist items</h2>
+        <div id="profileGifts"></div>
+    </div>
+
+</section>
+
+<p class="error" id="errorMessage"></p>
+
+</div>
+
+<script>
+
+// ======================================
+// 1. SUPABASE CONFIGURATION
+// ======================================
+
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentCommunity = null;
+let currentNickname = "";
+let myBudget = 0;
+let myGifts = [];
+
+
+// ======================================
+// 2. HELPERS
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+function money(value) {
+    return Number(value).toLocaleString("ru-RU") + " ₸";
+}
+
+function showError(message) {
+    $("errorMessage").textContent = message;
+}
+
+function clearError() {
+    showError("");
+}
+
+function showScreen(screen) {
+    [
+        "loading",
+        "startScreen",
+        "communityScreen",
+        "profileScreen"
+    ].forEach(id => $(id).classList.add("hidden"));
+
+    $(screen).classList.remove("hidden");
+}
+
+function makeCode() {
+    return Math.random().toString(36)
+        .substring(2, 8).toUpperCase();
+}
+
+function validURL(value) {
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" ||
+               url.protocol === "http:";
+    } catch {
+        return false;
+    }
+}
+
+
+// ======================================
+// 3. AUTHENTICATION
+// ======================================
+
+async function initialize() {
+    if (SUPABASE_URL.includes("YOUR_") ||
+        SUPABASE_KEY.includes("YOUR_")) {
+        showScreen("startScreen");
+        $("startMessage").textContent =
+            "Add your Supabase URL and public key first.";
+        return;
+    }
+
+    try {
+        let { data, error } = await db.auth.getSession();
+
+        if (error) throw error;
+
+        if (!data.session) {
+            const result = await db.auth.signInAnonymously();
+            if (result.error) throw result.error;
+        }
+
+        const auth = await db.auth.getUser();
+
+        if (auth.error) throw auth.error;
+
+        currentUser = auth.data.user;
+
+        const params = new URLSearchParams(location.search);
+        const invitation = params.get("invite");
+
+        if (invitation) {
+            $("inviteCode").value = invitation;
+        }
+
+        await restoreCommunity();
+
+    } catch (error) {
+        showScreen("startScreen");
+        showError(error.message);
+    }
+}
+
+
+// ======================================
+// 4. RESTORE COMMUNITY
+// ======================================
+
+async function restoreCommunity() {
+
+    const { data, error } = await db
+        .from("members")
+        .select("community_id,nickname,communities(id,name,invite_code)")
+        .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    if (data.length > 0) {
+        const member = data[0];
+
+        currentNickname = member.nickname;
+        currentCommunity = member.communities;
+
+        await openCommunity();
+    } else {
+        showScreen("startScreen");
+    }
+}
+
+
+// ======================================
+// 5. CREATE COMMUNITY
+// ======================================
+
+async function createCommunity() {
+    clearError();
+
+    const nickname = $("createNickname").value.trim();
+    const name = $("communityName").value.trim();
+
+    if (nickname.length < 2 || nickname.length > 24 ||
+        !name) {
+        showError("Enter a nickname (2-24 characters) and community name.");
+        return;
+    }
+
+    try {
+        const code = makeCode();
+
+        const { data: community, error: communityError } =
+            await db.from("communities")
+                .insert({
+                    name: name,
+                    invite_code: code,
+                    created_by: currentUser.id
+                })
+                .select()
+                .single();
+
+        if (communityError) throw communityError;
+
+        const { error: memberError } = await db
+            .from("members")
+            .insert({
+                community_id: community.id,
+                user_id: currentUser.id,
+                nickname: nickname
+            });
+
+        if (memberError) throw memberError;
+
+        currentNickname = nickname;
+        currentCommunity = community;
+
+        await openCommunity();
+
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+
+// ======================================
+// 6. JOIN COMMUNITY
+// ======================================
+
+async function joinCommunity() {
+    clearError();
+
+    const nickname = $("joinNickname").value.trim();
+    const code = $("inviteCode").value.trim();
+
+    if (nickname.length < 2 || nickname.length > 24 ||
+        !code) {
+        showError("Enter your nickname and invitation code.");
+        return;
+    }
+
+    try {
+        const { data, error } = await db.rpc(
+            "join_community",
+            {
+                p_code: code,
+                p_nickname: nickname
+            }
+        );
+
+        if (error) throw error;
+
+        currentNickname = nickname;
+
+        const result = data[0];
+
+        const { data: community, error: fetchError } =
+            await db.from("communities")
+                .select("*")
+                .eq("id", result.id)
+                .single();
+
+        if (fetchError) throw fetchError;
+
+        currentCommunity = community;
+
+        await openCommunity();
+
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+
+// ======================================
+// 7. OPEN COMMUNITY
+// ======================================
+
+async function openCommunity() {
+
+    $("headerUser").textContent =
+        currentNickname;
+
+    $("communityTitle").textContent =
+        currentCommunity.name;
+
+    $("communitySubtitle").textContent =
+        "Welcome, " + currentNickname + ".";
+
+    $("displayCode").textContent =
+        currentCommunity.invite_code;
+
+    const { data: member } = await db
+        .from("members")
+        .select("budget")
+        .eq("community_id", currentCommunity.id)
+        .eq("user_id", currentUser.id)
+        .single();
+
+    myBudget = Number(member?.budget || 0);
+
+    $("myBudget").value = myBudget || "";
+
+    showScreen("communityScreen");
+
+    await Promise.all([
+        loadMembers(),
+        loadMyWishlist()
+    ]);
+}
+
+
+// ======================================
+// 8. LOAD MEMBERS
+// ======================================
+
+async function loadMembers() {
+
+    const { data, error } = await db
+        .from("members")
+        .select("user_id,nickname,budget")
+        .eq("community_id", currentCommunity.id)
+        .order("joined_at");
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    const container = $("membersList");
+    container.innerHTML = "";
+
+    data.forEach(member => {
+
+        const row = document.createElement("div");
+        row.className = "member";
+
+        const left = document.createElement("div");
+        left.className = "member-left";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = member.nickname[0].toUpperCase();
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("strong");
+        name.textContent = member.nickname;
+
+        const details = document.createElement("p");
+        details.className = "muted";
+        details.textContent = "View wishlist";
+
+        info.append(name, details);
+        left.append(avatar, info);
+
+        const arrow = document.createElement("span");
+        arrow.textContent = "→";
+
+        row.append(left, arrow);
+
+        row.onclick = () => {
+            openMemberWishlist(member);
+        };
+
+        container.appendChild(row);
+    });
+}
+
+
+// ======================================
+// 9. SAVE PERSONAL BUDGET
+// ======================================
+
+async function saveBudget() {
+
+    const budget = Number($("myBudget").value);
+
+    if (!Number.isFinite(budget) || budget <= 0) {
+        showError("Enter a valid budget.");
+        return;
+    }
+
+    const { error } = await db
+        .from("members")
+        .update({ budget: budget })
+        .eq("community_id", currentCommunity.id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    myBudget = budget;
+
+    await loadMyWishlist();
+    showError("");
+}
+
+
+// ======================================
+// 10. ADD GIFT
+// ======================================
+
+async function addGift() {
+
+    clearError();
+
+    const title = $("giftName").value.trim();
+    const price = Number($("giftPrice").value);
+    const url = $("giftLink").value.trim();
+
+    if (!title || !Number.isFinite(price) ||
+        price <= 0 || !validURL(url)) {
+        showError("Enter a gift name, valid price and HTTP/HTTPS link.");
+        return;
+    }
+
+    const { error } = await db
+        .from("wishlist_items")
+        .insert({
+            community_id: currentCommunity.id,
+            user_id: currentUser.id,
+            title: title,
+            price: price,
+            url: url
+        });
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    $("giftName").value = "";
+    $("giftPrice").value = "";
+    $("giftLink").value = "";
+
+    await loadMyWishlist();
+    await loadMembers();
+}
+
+
+// ======================================
+// 11. DELETE GIFT
+// ======================================
+
+async function deleteGift(id) {
+
+    if (!confirm("Delete this wish?")) return;
+
+    const { error } = await db
+        .from("wishlist_items")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    await loadMyWishlist();
+    await loadMembers();
+}
+
+
+// ======================================
+// 12. LOAD MY WISHLIST
+// ======================================
+
+async function loadMyWishlist() {
+
+    const { data, error } = await db
+        .from("wishlist_items")
+        .select("*")
+        .eq("community_id", currentCommunity.id)
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    myGifts = data;
+
+    renderGifts(
+        "myGifts",
+        myGifts,
+        true
+    );
+
+    updateStats(
+        myGifts,
+        myBudget,
+        "myTotal",
+        "myBudgetDisplay",
+        "myPercentage",
+        "myRemaining",
+        "myProgress"
+    );
+}
+
+
+// ======================================
+// 13. RENDER GIFTS
+// ======================================
+
+function renderGifts(containerId, gifts, editable) {
+
+    const container = $(containerId);
+    container.innerHTML = "";
+
+    if (!gifts.length) {
+        container.textContent = "No wishes added yet.";
+        container.className = "muted";
+        return;
+    }
+
+    container.className = "";
+
+    gifts.forEach(gift => {
+
+        const row = document.createElement("div");
+        row.className = "gift";
+
+        const info = document.createElement("div");
+
+        const link = document.createElement("a");
+        link.textContent = gift.title;
+        link.href = gift.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const price = document.createElement("p");
+        price.className = "muted";
+        price.textContent = money(gift.price);
+
+        info.append(link, price);
+
+        row.appendChild(info);
+
+        if (editable) {
+            const remove = document.createElement("button");
+            remove.className = "danger";
+            remove.textContent = "Delete";
+            remove.onclick = () => deleteGift(gift.id);
+            row.appendChild(remove);
+        }
+
+        container.appendChild(row);
+    });
+}
+
+
+// ======================================
+// 14. BUDGET CALCULATOR
+// ======================================
+
+function updateStats(
+    gifts,
+    budget,
+    totalId,
+    budgetId,
+    percentageId,
+    remainingId,
+    progressId
+) {
+
+    const total = gifts.reduce(
+        (sum, gift) => sum + Number(gift.price),
+        0
+    );
+
+    const percentage = budget > 0
+        ? total / budget * 100
+        : 0;
+
+    $(totalId).textContent = money(total);
+    $(budgetId).textContent = money(budget);
+
+    $(percentageId).textContent =
+        percentage.toFixed(1) + "%";
+
+    $(remainingId).textContent =
+        money(budget - total);
+
+    $(progressId).style.width =
+        Math.min(percentage, 100) + "%";
+
+    $(progressId).style.background =
+        percentage > 100 ? "var(--red)" : "var(--green)";
+}
+
+
+// ======================================
+// 15. VIEW OTHER MEMBER
+// ======================================
+
+async function openMemberWishlist(member) {
+
+    if (member.user_id === currentUser.id) {
+        showScreen("communityScreen");
+        return;
+    }
+
+    clearError();
+
+    const { data: gifts, error } = await db
+        .from("wishlist_items")
+        .select("*")
+        .eq("community_id", currentCommunity.id)
+        .eq("user_id", member.user_id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        showError(error.message);
+        return;
+    }
+
+    const budget = Number(member.budget || 0);
+
+    $("profileTitle").textContent =
+        member.nickname + "'s Wishlist";
+
+    $("profileSubtitle").textContent =
+        "Personal wishlist";
+
+    renderGifts(
+        "profileGifts",
+        gifts,
+        false
+    );
+
+    updateStats(
+        gifts,
+        budget,
+        "profileTotal",
+        "profileBudget",
+        "profilePercentage",
+        "profileRemaining",
+        "profileProgress"
+    );
+
+    showScreen("profileScreen");
+}
+
+
+// ======================================
+// 16. NAVIGATION
+// ======================================
+
+function showCommunity() {
+    showScreen("communityScreen");
+}
+
+function leaveCommunity() {
+    currentCommunity = null;
+    currentNickname = "";
+    showScreen("startScreen");
+    $("headerUser").textContent = "Welcome";
+}
+
+
+// ======================================
+// 17. INVITATION LINKS
+// ======================================
+
+function copyCode() {
+
+    navigator.clipboard.writeText(
+        currentCommunity.invite_code
+    );
+
+    alert("Invitation code copied!");
+}
+
+function copyInviteLink() {
+
+    const url = new URL(location.href);
+
+    url.search = "";
+    url.searchParams.set(
+        "invite",
+        currentCommunity.invite_code
+    );
+
+    navigator.clipboard.writeText(url.href);
+
+    alert("Invitation link copied!");
+}
+
+
+// ======================================
+// 18. START
+// ======================================
+
+initialize();
+
+</script>
+
+</body>
+</html>
